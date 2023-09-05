@@ -2,41 +2,71 @@ Welcome to the splunk-elements-integration wiki!
 
 
 
-## WithSecure API	
+# WithSecure API	
 
 [WithSecure API documentation](https://connect.withsecure.com/api-reference/elements#get-/organizations/v1/organizations)
 
- ### Connect
- Sample code below provides way to connect to WithSecure API using
-OAuth2 authorization with Client ID, Client Secret and token. Function
-returns our organization ID (important for next step).
+## Connect
 
+Sample code below provides way to connect to WithSecure API using OAuth2 authorization with Client ID, Client Secret and token. Then we use token to get our organizationId and security events.
+
+### GET_TOKEN
 ```
-base_url = #your API base url
-client_id = #your client ID
-client_secret #your client Secret
+base_url = 'your API base url'
+client_id = 'your client ID'
+client_secret = 'your client Secret'
+
 token_url = base_url + 'as/token.oauth2'
+data = {
+    "grant_type": "client_credentials",
+    "scope": "connect.api.read connect.api.write",
+}
+response = requests.post(token_url, auth=(client_id, client_secret), data=data)
+token = response.json().get("access_token")
+```
+### GET_ORGANIZATIONID
+```
+base_url = 'your API base url'
+organizationID_url = base_url + 'whoami/v1/whoami'
+token = get_token() #from previous code sample
 
-#connect to API and get token
-client = BackendApplicationClient(client_id=client_id)
-oauth = OAuth2Session(client=client)
-token = oauth.fetch_token(token_url=token_url, client_id=client_id, client_secret=client_secret)
-token = token["access_token"]
-print('Token: ', token)
-
-#harvest security events using token
-api_endpoint = base_url + 'whoami/v1/whoami'
 headers = {'Authorization': f'Bearer {token}'}
-response = requests.get(api_endpoint, headers=headers)
+response = requests.get(organizationID_url, headers=headers)
+
 if response.status_code == 200:
     data = response.json()
-    print("Organizarion id: ", data['organizationId'], "\n")
+    print("Organization id: ", data['organizationId'], "\n")
 else:
     print('Token Request Failed:', response.text)
 ```
- ### Harvest security events
- Sample code below provides way to harvest security events from
-WithSecure API. This request requires us to provide:
+### GET_SECURITY_EVENTS
+```
+base_url = 'your API base url'
+events_url = base_url + 'security-events/v1/security-events'
+organizationId = get_organizationid() #from previous code sample
+token = get_token() #from previous code sample
+timestamp = 'persistance timestamp' #minimum value is 2022-08-01T00:00:01Z
+engine = "engine of your choice" #leave empty for all events
+
+params = {"organizationId": organizationId, "engine": engine,
+                     "persistenceTimestampStart": timestamp}
+headers = {'Authorization': f'Bearer {token}'}
+response = requests.get(events_url, headers=headers, params=params)
+
+if response.status_code == 200:
+    events = response.json().get("items")
+    while response.json().get("nextAnchor") is not None:
+        params["anchor"] = response.json().get("nextAnchor")
+        response = requests.get(events_url, headers=headers, params=params)
+        events.extend(response.json().get("items"))
+    j = 1
+    for i in events:
+        print("Event ", j, ": ", i['severity'], i['engine'], i['organization'], i['device'])
+        j += 1
+else:
+    print('Token Request Failed:', response.text)
+```
+API Request needs:
 
 Headers:
 - OAuth2 token
@@ -46,26 +76,6 @@ Params:
 - Engine (for ex. engine=”edr”)
 - Timestamp(for ex. serverTimestampStart="2022-08-01T00:00:00Z")
 
-
-```
-base_url = #your API base url
-api_endpoint = base_url + 'security-events/v1/security-events'
-organizationId = #organization ID generated previously
-token = #token generated previously
-
-parameters = {"organizationId": organizationId, "engine": "edr", "serverTimestampStart": "2022-08-01T00:00:00Z"}
-headers = {'Authorization': f'Bearer {token}'}
-response = requests.get(api_endpoint, headers=headers, params=parameters)
-j = 1
-
-if response.status_code == 200:
-    data = response.json()
-    for i in data['items']:
-        print("Event ", j, ": ", i)
-        j+=1
-else:
-    print('Token Request Failed:', response.text)
-```
 ## APP
 [Splunk documentation for developing APP](https://docs.splunk.com/Documentation/Phantom/4.10.7/DevelopApps/Overview)
 [App wizard tutorial](https://youtu.be/pkteKAfxuoA)
@@ -102,8 +112,10 @@ A datapath is a series of names, keywords, attributes, and wildcards that descri
 ```
 for i in response['items']:
     action_result.add_data(i)
+summary = action_result.update_summary({'Completed': True, 'organizationID': organizationId})
+summary['num_data'] = len(action_result.get_data())
 ```
-![WithSecure – Splunk APP Workflow](https://media.discordapp.net/attachments/542453733070602261/1133464547890577459/grafika_splunk.png?width=1091&height=627 "WithSecure – Splunk APP Workflow")
+![WithSecure – Splunk APP Workflow](https://cdn.discordapp.com/attachments/542453733070602261/1148535054952300574/with_secure_integration.png "WithSecure – Splunk APP Workflow")
 
 ## Labels
 [Splunk labels documentation](https://docs.splunk.com/Documentation/SOAR/current/Admin/Label)
@@ -131,13 +143,19 @@ level object against which automation is run.
 - artifacts – list of artifacts
 
 ### Sample code
-Sample code creates new container with given params.
+Creates new container with given params, and new artifacts, 'events' is a list with an security events API call.
 
 ```
-container = {'name': 'WithSecure - security events', 'label': 'events',
-'container_type': 'default', 'artifacts': artifacts}
+artifacts = []
+k = 1
+if events is not None:
+    for i in events:
+        severity = i['severity']
+        artifacts.append({"name": 'Event '+str(k),  "label": "event",  "severity": severity, 'artifact_type': 'event ', "data": i, "cef": i})
+        k+=1
+container = {'containerId': 100, 'name': 'WithSecure - security events', 'label': 'events', 'container_type': 'default', 'artifacts': artifacts}
 success, message, container_id = self.save_container(container)
-print(success, "| Message : ", message)
+print(success, "M: ", message)
 ```
 
 ## Artifacts
@@ -156,37 +174,53 @@ playbooks
 - data – raw data
 - cef – cef (common event format) representation of raw data
 
-### Sample code
+### Sample code 
+Adds new artifacts to already existing container, 'events' is a list with an security events API call.
 
 ```
 artifacts = []
 k = 1
-for i in response['items']:
-    severity = i['severity']
-    artifacts.append({"name": 'Event '+str(k), "label": "event", "severity": severity, 'artifact_type': 'event ', "data": i, "cef": i})
-    k+=1
+container_id = self.get_container_id()
+if events is not None:
+    for i in events:
+        action_result.add_data(i)
+        severity = i['severity']
+        artifacts.append({"name": 'Event '+str(k),  "label": severity,  "severity": severity,
+                    'artifact_type': 'event ', "data": i, "cef": i, "container_id": 224, "run_automation": True, 'tags': 'new'})
+        k+=1
+if len(artifacts) >=1:
+success, message, id_list = self.save_artifacts(artifacts)
 ```
+
+## Polling
+
+### Timer app
+[Splunk Timer app](https://splunkbase.splunk.com/app/5940)
+
+To poll security events every 5 minutes, we use Splunk Timer app. It provides assets with ingest method. The ingest asset creates container every 5 minutes, and then launches 'polling playbook', which contains polling action from our app. It is possible, because 'polling playbook' and container created by ingest asset both have the same label. After that polling action saves new security events in our container.
+
+![WithSecure – Splunk APP Polling](https://cdn.discordapp.com/attachments/542453733070602261/1148586573693202554/with_secure_polling.png "WithSecure – Splunk APP Polling")
 
 ## Playbooks
 
-### When and how is playbook launched? 
+Playbooks are Python scripts that execute various actions in response to an incident. As new data enters the system, enabled playbooks run on new containers in a specified order. Configure playbooks to act on containers with a specific label. Active playbooks run in real-time as new containers are imported into the system or existing open containers are updated with new artifacts. Playbooks don't automatically run if a container is in the 
+closed state. However, new artifacts can continue to be added to the container and users can still run actions or playbooks on them manually.
 
-Playbook is typically triggered in response to a security event or incident such like:
+### WithSecure playbooks
+![WithSecure – Splunk Playbooks](https://cdn.discordapp.com/attachments/542453733070602261/1148534450532143104/with_secure_playbooks.png "WithSecure – Splunk Playbooks")
 
-- Rule-Based Triggers: Playbooks can be triggered based on predefined rules or conditions. These rules can be created using different criteria, such as specific event types, alert thresholds, or specific field values in the event data.
+Isolate playbook workflow:
+- New artifact (security event) is saved in container.
+- Because of same label on container and playbook - playbook executes
+- Firstly our playbook checks, if artifact severity is critical
+- If it is, then playbook runs the isolate action
+- Isolate action gets the device ID of security event
+- Then we get device status and all device operations
+- Acion checks if device status is not isolated and if there is no isolate operation queued
+- If both are True, then we send the isolation operation to the API
+- Action returns device id and if the isolation operation was requested
 
-- Manual Invocation: Playbooks can also be manually triggered by security analysts or incident responders from within the Splunk SOAR platform. This allows them to initiate a playbook when they identify a potential security incident or when a specific action needs to be taken.
+### Playbook editor versus classic playbook editor
+[Splunk playbooks](https://docs.splunk.com/Documentation/SOAR/current/Playbook/VPEdifferences)
 
-- Integration Triggers: Playbooks can be triggered by integrations with other security tools and systems. For example, a SIEM (Security Information and Event Management) tool might send an alert to Splunk SOAR, which can then trigger a playbook to automate further investigation or response actions.
-
-
-### Is it possible to use the playbook to load events?
-
-You can use playbook to load events. You can manually trigger it from within Splunk SOAR or set up automatic triggering based on specific conditions or events. 
-
-### If we can't load events using the playbook, how else can we load events (assuming it should happen automatically)?
-
-- Integrations - You can configure the integration to automatically send events to Splunk SOAR in real-time
-- Data collectors - data collectors can monitor specific folders, communication channels, APIs, or network protocols to regularly retrieve new events.
-- Deploy Splunk forwarders or agents on your event sources to automatically forward events to Splunk SOAR. Forwarders can be installed on servers, endpoints, or network devices to capture and transmit events to the central Splunk SOAR instance
-- You can set up scheduled imports in Splunk SOAR to regularly fetch and load events from predefined locations or data repositories
+Main difference between playbook editor and classic playbook editor is layout. Also playbook editor allows to create either automation or input type playbooks. Other features like filters or sample code is similar.
