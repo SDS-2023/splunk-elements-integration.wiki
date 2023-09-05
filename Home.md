@@ -124,8 +124,7 @@ Splunk SOAR (Cloud) ships with one label defined: events. More labels can be
 added to suit your workflow or organizational needs. Labels can have additional
 custom fields.
 ### 	Usage
-Labels are required for playbook automatization. For example, when our app inserts new artifacts into label “events” – splunk automatically runs playbook on those events – but 
-ONLY IF THESE TWO REQUIREMENTS ARE MET:
+Labels are required for playbook automatization. For example, when our app inserts new artifacts into label “events” – splunk automatically runs playbook on those events – but only if these two requirements are met:
 - Playbook is set to active
 - Playbook label is set to events
 
