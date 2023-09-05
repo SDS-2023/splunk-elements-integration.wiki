@@ -224,3 +224,6 @@ Isolate playbook workflow:
 [Splunk playbooks](https://docs.splunk.com/Documentation/SOAR/current/Playbook/VPEdifferences)
 
 Main difference between playbook editor and classic playbook editor is layout. Also playbook editor allows to create either automation or input type playbooks. Other features like filters or sample code is similar.
+
+## Overall Splunk - WithSecure integration workflow
+![WithSecure – Splunk Integration Workflow](https://cdn.discordapp.com/attachments/542453733070602261/1148591867357831268/with_Secure_workflow.png "WithSecure – Splunk Integration Workflow")
