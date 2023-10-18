@@ -108,7 +108,7 @@ action endpoints.
 ### Datapaths
 [Splunk Datapaths documentation](https://docs.splunk.com/Documentation/Phantom/4.10.3/PlaybookAPI/Datapaths)
 
-A datapath is a series of names, keywords, attributes, and wildcards that describe the path to the element in the JSON schema to be able to access orretrieve that element's value from associated action results, custom function results, or artifacts. Our app stores security events in action_result in result_data list, and then passes it to artifacts
+A datapath is a series of names, keywords, attributes, and wildcards that describe the path to the element in the JSON schema to be able to access or retrieve that element's value from associated action results, custom function results, or artifacts. Our app stores security events in action_result in result_data list, and then passes it to artifacts
 ```
 for i in response['items']:
     action_result.add_data(i)
