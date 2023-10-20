@@ -117,7 +117,7 @@ for i in response['items']:
 summary = action_result.update_summary({'Completed': True, 'organizationID': organizationId})
 summary['num_data'] = len(action_result.get_data())
 ```
-![WithSecure – Splunk APP Workflow](https://cdn.discordapp.com/attachments/542453733070602261/1148535054952300574/with_secure_integration.png "WithSecure – Splunk APP Workflow")
+![WithSecure – Splunk APP Workflow](https://cdn.discordapp.com/attachments/542453733070602261/1164879034350587984/with_secure_integration.png "WithSecure – Splunk APP Workflow")
 
 
 ## Labels
@@ -208,7 +208,7 @@ Playbooks are Python scripts that execute various actions in response to an inci
 closed state. However, new artifacts can continue to be added to the container and users can still run actions or playbooks on them manually.
 
 ### WithSecure playbooks
-![WithSecure – Splunk Playbooks](https://cdn.discordapp.com/attachments/542453733070602261/1148534450532143104/with_secure_playbooks.png "WithSecure – Splunk Playbooks")
+![WithSecure – Splunk Playbooks](https://cdn.discordapp.com/attachments/542453733070602261/1164879047654899742/with_secure_playbooks.png "WithSecure – Splunk Playbooks")
 
 Isolate playbook workflow
 - New artifact (security event) is saved in container.
@@ -227,4 +227,4 @@ Isolate playbook workflow
 Main difference between playbook editor and classic playbook editor is layout. Also playbook editor allows to create either automation or input type playbooks. Other features like filters or sample code is similar.
 
 ## Overall Splunk - WithSecure integration workflow
-![WithSecure – Splunk Integration Workflow](https://cdn.discordapp.com/attachments/542453733070602261/1148591867357831268/with_Secure_workflow.png "WithSecure – Splunk Integration Workflow")
+![WithSecure – Splunk Integration Workflow](https://cdn.discordapp.com/attachments/542453733070602261/1164879014930960384/with_Secure_workflow.png "WithSecure – Splunk Integration Workflow")
