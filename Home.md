@@ -76,7 +76,7 @@ Params:
 - Engine (for ex. engine=”edr”)
 - Timestamp(for ex. serverTimestampStart="2022-08-01T00:00:00Z")
 
-## APP
+## Apps
 [Splunk documentation for developing APP](https://docs.splunk.com/Documentation/Phantom/4.10.7/DevelopApps/Overview)
 [App wizard tutorial](https://youtu.be/pkteKAfxuoA)
 
@@ -105,6 +105,8 @@ it’s extremely useful, since we need to provide client ID and client Secret.
 We can also pass our with secure base URL, which will be used later with
 action endpoints.
 
+Assets also provide status functionality. It allows us to pass information between each action run. We can use it to update pooling timestamp, or save container ID.
+
 ### Datapaths
 [Splunk Datapaths documentation](https://docs.splunk.com/Documentation/Phantom/4.10.3/PlaybookAPI/Datapaths)
 
@@ -117,13 +119,15 @@ summary['num_data'] = len(action_result.get_data())
 ```
 ![WithSecure – Splunk APP Workflow](https://cdn.discordapp.com/attachments/542453733070602261/1148535054952300574/with_secure_integration.png "WithSecure – Splunk APP Workflow")
 
+
 ## Labels
 [Splunk labels documentation](https://docs.splunk.com/Documentation/SOAR/current/Admin/Label)
 
 Splunk SOAR (Cloud) ships with one label defined: events. More labels can be
 added to suit your workflow or organizational needs. Labels can have additional
 custom fields.
-### 	Usage
+
+### Usage
 Labels are required for playbook automatization. For example, when our app inserts new artifacts into label “events” – splunk automatically runs playbook on those events – but only if these two requirements are met:
 - Playbook is set to active
 - Playbook label is set to events
@@ -135,6 +139,7 @@ Containers are the top-level data structure that Splunk SOAR (Cloud) playbook
 APIs operate on. Every container is a structured JSON object which can nest
 more arbitrary JSON objects, that represent artifacts. A container is the top-
 level object against which automation is run.
+
 ### Required fields
 - name – container name
 - label – container label
@@ -146,13 +151,11 @@ Creates new container with given params, and new artifacts, 'events' is a list w
 
 ```
 artifacts = []
-k = 1
 if events is not None:
     for i in events:
         severity = i['severity']
-        artifacts.append({"name": 'Event '+str(k),  "label": "event",  "severity": severity, 'artifact_type': 'event ', "data": i, "cef": i})
-        k+=1
-container = {'containerId': 100, 'name': 'WithSecure - security events', 'label': 'events', 'container_type': 'default', 'artifacts': artifacts}
+        artifacts.append({"name": 'Event name',  "label": "event",  "severity": severity, 'artifact_type': 'event ', "data": i, "cef": i})
+container = {'name': 'WithSecure - security event', 'label': 'events', 'container_type': 'default', 'artifacts': artifacts}
 success, message, container_id = self.save_container(container)
 print(success, "M: ", message)
 ```
@@ -165,6 +168,7 @@ that are associated with a container and serve as corroboration or evidence
 related to the container. It contains Common Event Format (CEF) body and raw
 data body to store elements that can be accessed by Splunk Phantom
 playbooks
+
 ### Required fields
 - name – artifact name
 - label – artifact label
@@ -178,25 +182,25 @@ Adds new artifacts to already existing container, 'events' is a list with an sec
 
 ```
 artifacts = []
-k = 1
-container_id = self.get_container_id()
+container_id = #your container id
 if events is not None:
     for i in events:
-        action_result.add_data(i)
         severity = i['severity']
-        artifacts.append({"name": 'Event '+str(k),  "label": severity,  "severity": severity,
-                    'artifact_type': 'event ', "data": i, "cef": i, "container_id": 224, "run_automation": True, 'tags': 'new'})
-        k+=1
-if len(artifacts) >=1:
-success, message, id_list = self.save_artifacts(artifacts)
+        artifacts.append({"name": 'Event name',  "label": severity,  "severity": severity,
+                    'artifact_type': 'event ', "data": i, "cef": i, "container_id": container_id, "run_automation": True,})
+if len(artifacts) >= 1:
+    success, message, id_list = self.save_artifacts(artifacts)
 ```
 
 ## Polling
 
-### Timer app
-[Splunk Timer app](https://splunkbase.splunk.com/app/5940)
+### 
 
-To poll security events every 5 minutes, we use Splunk Timer app. It provides assets with ingest method. The ingest asset creates container every 5 minutes, and then launches 'polling playbook', which contains polling action from our app. It is possible, because 'polling playbook' and container created by ingest asset both have the same label. After that polling action saves new security events in our container.
+To poll security events, we use Ingest asset. It allows us to set timeframe, or exact pooling schedule. Asset contains information like base URL, client ID and client secret in params, and timestamp and container ID in asset status.
+
+When new asset for our app is created, it fetches all security events into newly created container, and sets the new container ID and timestamp in asset status. Now whenever pooling is called on this asset, it uses timestamp from previous run to fetch security events and again updates timestamp from latest event.
+
+We also implemented SPLUNK on_duplicate functionality, which allows us to detect if security event is already stored in the container, and if so, we igonre it.
 
 ![WithSecure – Splunk APP Polling](https://cdn.discordapp.com/attachments/542453733070602261/1148586573693202554/with_secure_polling.png "WithSecure – Splunk APP Polling")
 
@@ -208,13 +212,13 @@ closed state. However, new artifacts can continue to be added to the container a
 ### WithSecure playbooks
 ![WithSecure – Splunk Playbooks](https://cdn.discordapp.com/attachments/542453733070602261/1148534450532143104/with_secure_playbooks.png "WithSecure – Splunk Playbooks")
 
-Isolate playbook workflow:
+Isolate playbook workflow
 - New artifact (security event) is saved in container.
-- Because of same label on container and playbook - playbook executes
+- Because of the same label on container and playbook - playbook executes
 - Firstly our playbook checks, if artifact severity is critical
 - If it is, then playbook runs the isolate action
 - Isolate action gets the device ID of security event
-- Then we get device status and all device operations
+- It gets device status and all device operations
 - Acion checks if device status is not isolated and if there is no isolate operation queued
 - If both are True, then we send the isolation operation to the API
 - Action returns device id and if the isolation operation was requested
