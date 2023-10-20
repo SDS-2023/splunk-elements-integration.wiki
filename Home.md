@@ -202,7 +202,7 @@ When new asset for our app is created, it fetches all security events into newly
 
 We also implemented SPLUNK on_duplicate functionality, which allows us to detect if security event is already stored in the container, and if so, we igonre it.
 
-![WithSecure – Splunk APP Polling](https://cdn.discordapp.com/attachments/542453733070602261/1148586573693202554/with_secure_polling.png "WithSecure – Splunk APP Polling")
+![WithSecure – Splunk APP Polling]("WithSecure – Splunk APP Polling")
 
 ## Playbooks
 
