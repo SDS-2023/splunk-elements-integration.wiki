@@ -202,8 +202,6 @@ When new asset for our app is created, it fetches all security events into newly
 
 We also implemented SPLUNK on_duplicate functionality, which allows us to detect if security event is already stored in the container, and if so, we igonre it.
 
-![WithSecure – Splunk APP Polling]("WithSecure – Splunk APP Polling")
-
 ## Playbooks
 
 Playbooks are Python scripts that execute various actions in response to an incident. As new data enters the system, enabled playbooks run on new containers in a specified order. Configure playbooks to act on containers with a specific label. Active playbooks run in real-time as new containers are imported into the system or existing open containers are updated with new artifacts. Playbooks don't automatically run if a container is in the 
