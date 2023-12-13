@@ -228,3 +228,74 @@ Main difference between playbook editor and classic playbook editor is layout. A
 
 ## Overall Splunk - WithSecure integration workflow
 ![WithSecure – Splunk Integration Workflow](https://cdn.discordapp.com/attachments/542453733070602261/1164879014930960384/with_Secure_workflow.png "WithSecure – Splunk Integration Workflow")
+
+## Release Splunk SOAR apps
+[Release and maintain Splunk apps](https://dev.splunk.com/enterprise/docs/releaseapps/splunkbase/)
+
+[Splunk SOAR Connectors](https://github.com/splunk-soar-connectors)
+
+[Splunk SOAR On-prem Apps on Splunkbase](https://splunkbase.splunk.com/apps?filters=product%3Asoar%2Fproduct_types%3Asoar\&page=7)
+
+[**CONTRIBUTING**](https://github.com/splunk-soar-connectors/.github/blob/main/.github/CONTRIBUTING.md)
+
+1. Create a new[ **issue**](https://github.com/splunk-soar-connectors/.github/issues/new?assignees=\&labels=\&template=new_repo_request.md\&title=) in our `.github` [**repo**](https://github.com/splunk-soar-connectors/.github) to request a new repository to be created for your app. Sample issue:
+
+\*\*Name of the app\*\*
+
+The name of app your are contributing. Please ensure the app name follows our \[[naming convention](https://github.com/splunk-soar-connectors/.github/blob/main/.github/CONVENTIONS.md)].
+
+\*\*Integration\*\*
+
+The technology that your app integrates with.
+
+\*\*About\*\*
+
+Description of what the app does.
+
+2. [Fork](https://guides.github.com/activities/forking/) the project.
+
+3. Install[ **pre-commit**](https://pre-commit.com/#install) on your system, if not already installed, and then run `pre-commit install` while inside the app repo. _Note: This step is not required, but strongly recommended! It will allow you to catch issues before even pushing any code._
+
+4. Create a branch (following our[ Conventions](https://github.com/splunk-soar-connectors/.github/blob/main/.github/CONVENTIONS.md)).
+
+5. Push your app code to the branch you created.
+
+6. Thoroughly test your code for the new App. See the[ Automated Checks](https://github.com/splunk-soar-connectors/.github/blob/main/.github/CONTRIBUTING.md#automated-checks) section for information about basic automated checks we provide for all apps. commit. [Example of Static Tests results](https://drive.google.com/file/d/1ZhG5dvL2KxNfVCY9INX-yW9tvWe5THxX/view)
+
+7. Add your name to the contributors list in the app JSON\![ Example](https://github.com/phantomcyber/phantom-apps/pull/488/commits/a02e345ce48e56bcb8711d1c5c4e40dd6e62fd11?diff=split\&w=1)
+
+8. Perform a[ pull request](https://help.github.com/articles/using-pull-requests/) to the `next` branch of the app repo. Please ensure your pull request adheres to the guidelines mentioned in[ PULL REQUEST TEMPLATE](https://github.com/splunk-soar-connectors/.github/blob/main/.github/pull_request_template.md).
+
+[**Conventions** ](https://github.com/splunk-soar-connectors/.github/blob/main/.github/CONVENTIONS.md)
+
+
+## Code and Style<a id="code-and-style"></a>
+
+The SOAR Apps team utilizes Python for its Apps. Consequently, we have standardized on[ PEP8](https://www.python.org/dev/peps/pep-0008/) style. Additionally, as part of our automated checks, we run the[ Flake8](http://flake8.pycqa.org/en/latest/) and[ isort](https://pycqa.github.io/isort/) linters. The linting configuration used for our apps can be found[ here](https://github.com/phantomcyber/dev-cicd-tools/blob/main/lint-configs/tox.ini).
+
+We would ask that you follow these guidelines when developing your App to ensure consistency without our platform.
+
+
+## App Naming Convention<a id="app-naming-convention"></a>
+
+Our app repositories are named after the technologies they integrate in lowercase. For example, the repository for our[ AWS Lambda](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html) app has the name "awslambda" (in lower case). If you were going to create a new App for "Awesome API" then you would[ request](https://github.com/splunk-soar-connectors/.github/issues/new?assignees=\&labels=\&template=new_repo_request.md\&title=) that a new repo be created under the name `awesomeapi`. Please feel free to look around in the organization to acquaint yourself with this pattern.
+
+[**Automated Checks**](https://github.com/splunk-soar-connectors/.github/blob/main/.github/CONTRIBUTING.md#automated-checks)
+
+By default we provide various automated checks you can leverage to test your changes automatically. These checks will be run whenever you push new commits to your pull request branch. The overall pass/fail result will appear as a green checkmark or red "x" to the right of commit in the pull request page. To view the detailed report you can do **ANY** of the following:
+
+- Click the checkmark or "x" and then click the "Details" link. **OR**
+
+- Click the "Checks" tab at the top of the pull request. **OR**
+
+- Click the "Details" link next to the list of checks that shows up at the bottom of the pull request. If the tests passed, this list will be hidden, so you will first need to click the "Show all checks" link.
+
+Currently, some our automated checks are internal to Splunk and their details cannot be publicly viewed. The details for the following checks _can_ be publicly accessed.
+
+- **Linting** -[ Flake8](http://flake8.pycqa.org/en/latest/) and[ isort](https://pycqa.github.io/isort/) to ensure common Python coding standards are maintained.
+
+- **Semgrep** - a[ static analysis tool](https://semgrep.dev/) to find potential vulnerabilitilies in app code.
+
+- **Static Tests** - common test suites that we run for each app repo. The "Details" link of this check will be a Google Drive link to the test results. A comment will also be posted in the PR with the same link by `phantom-apps-bot`. After doing any of the above, the results will be under the "Test pull request" section in the log that shows up. If the overall result was a failure this section will automatically be open and scrolled to the bottom of the report. Otherwise, clicking on "Test pull request" will open up the report. Example - [**Static Test results for commit made by splunk-soar-connectors-bot** ](https://github.com/splunk-soar-connectors/sekoiaio/pull/2#issuecomment-1775324493)
+
+[phantomcyber github organization](https://github.com/phantomcyber)
