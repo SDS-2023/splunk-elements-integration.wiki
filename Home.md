@@ -229,14 +229,8 @@ Main difference between playbook editor and classic playbook editor is layout. A
 ## Overall Splunk - WithSecure integration workflow
 ![WithSecure – Splunk Integration Workflow](https://cdn.discordapp.com/attachments/542453733070602261/1164879014930960384/with_Secure_workflow.png "WithSecure – Splunk Integration Workflow")
 
-## Release Splunk SOAR apps
-[Release and maintain Splunk apps](https://dev.splunk.com/enterprise/docs/releaseapps/splunkbase/)
-
-[Splunk SOAR Connectors](https://github.com/splunk-soar-connectors)
-
-[Splunk SOAR On-prem Apps on Splunkbase](https://splunkbase.splunk.com/apps?filters=product%3Asoar%2Fproduct_types%3Asoar\&page=7)
-
-[**CONTRIBUTING**](https://github.com/splunk-soar-connectors/.github/blob/main/.github/CONTRIBUTING.md)
+## Release Splunk SOAR connectors
+[Splunk SOAR releasing new connector](https://github.com/splunk-soar-connectors/.github/blob/main/.github/CONTRIBUTING.md#contributing-new-apps)
 
 1. Create a new[ **issue**](https://github.com/splunk-soar-connectors/.github/issues/new?assignees=\&labels=\&template=new_repo_request.md\&title=) in our `.github` [**repo**](https://github.com/splunk-soar-connectors/.github) to request a new repository to be created for your app. Sample issue:
 
